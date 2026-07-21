@@ -173,9 +173,9 @@ export function AuthView() {
 
   return (
     <div className="min-h-screen bg-[#0d0c0b] text-white antialiased selection:bg-white selection:text-black">
-      {/* ── Floating Nav ──────────────────────────────────────────────────── */}
+      {/* ── Floating Nav (glass) ──────────────────────────────────────────── */}
       <header className="fixed inset-x-0 top-4 z-50 px-4">
-        <div className="mx-auto flex h-14 max-w-4xl items-center justify-between gap-4 rounded-full border border-white/10 bg-[#141210]/70 pl-5 pr-2 shadow-[0_8px_32px_-8px_rgba(0,0,0,0.6)] backdrop-blur-xl">
+        <div className="mx-auto flex h-14 max-w-4xl items-center justify-between gap-4 rounded-full border border-white/15 bg-gradient-to-b from-white/[0.12] to-white/[0.04] pl-5 pr-2 shadow-[0_8px_32px_-8px_rgba(0,0,0,0.7),inset_0_1px_0_0_rgba(255,255,255,0.18)] backdrop-blur-2xl backdrop-saturate-150">
           <button
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
             className="flex items-center gap-2.5"
