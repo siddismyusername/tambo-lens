@@ -172,9 +172,9 @@ export function AuthView() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0a0a0a] text-white antialiased selection:bg-white selection:text-black">
+    <div className="min-h-screen bg-[#0d0c0b] text-white antialiased selection:bg-white selection:text-black">
       {/* ── Nav ───────────────────────────────────────────────────────────── */}
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#0a0a0a]/80 backdrop-blur-md">
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#0d0c0b]/80 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
           <button
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
@@ -244,8 +244,8 @@ export function AuthView() {
           <div className="text-center lg:text-left">
             <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 font-mono text-[11px] uppercase tracking-widest text-white/60">
               <span className="relative flex h-1.5 w-1.5">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#2fb7a4] opacity-75" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#2fb7a4]" />
               </span>
               Intent‑driven analytics
             </div>
@@ -253,7 +253,7 @@ export function AuthView() {
             <h1 className="text-balance text-5xl font-semibold leading-[1.02] tracking-tight sm:text-6xl lg:text-[4.2rem]">
               Talk to your data.
               <br />
-              <span className="bg-gradient-to-r from-emerald-300 via-sky-300 to-violet-300 bg-clip-text text-transparent">
+              <span className="bg-gradient-to-r from-[#f6c56b] via-[#f4a63d] to-[#ef7a4d] bg-clip-text text-transparent">
                 Watch it answer
               </span>{" "}
               itself.
@@ -298,7 +298,7 @@ export function AuthView() {
                   key={t}
                   className="flex items-center gap-2 text-xs text-white/45"
                 >
-                  <Check className="h-3.5 w-3.5 text-emerald-400" />
+                  <Check className="h-3.5 w-3.5 text-[#f4b13d]" />
                   {t}
                 </span>
               ))}
@@ -312,8 +312,8 @@ export function AuthView() {
             {/* floating insight bubble */}
             <div className="hero-drift absolute -left-4 top-24 hidden w-52 rounded-xl border border-white/10 bg-[#101012]/90 p-3 shadow-2xl backdrop-blur-md lg:block">
               <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-400/15">
-                  <TrendingUp className="h-3.5 w-3.5 text-emerald-300" />
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#2fb7a4]/15">
+                  <TrendingUp className="h-3.5 w-3.5 text-[#6fd6c6]" />
                 </span>
                 <div className="min-w-0">
                   <p className="truncate text-[11px] text-white/45">
@@ -325,10 +325,10 @@ export function AuthView() {
             </div>
 
             {/* floating anomaly alert */}
-            <div className="hero-drift--slow absolute -right-4 bottom-16 hidden w-56 rounded-xl border border-amber-400/20 bg-[#141008]/90 p-3 shadow-2xl backdrop-blur-md lg:block">
+            <div className="hero-drift--slow absolute -right-4 bottom-16 hidden w-56 rounded-xl border border-[#ef6a4a]/25 bg-[#160e0a]/90 p-3 shadow-2xl backdrop-blur-md lg:block">
               <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-400/15">
-                  <ShieldAlert className="h-3.5 w-3.5 text-amber-300" />
+                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#ef6a4a]/15">
+                  <ShieldAlert className="h-3.5 w-3.5 text-[#f2916f]" />
                 </span>
                 <div className="min-w-0">
                   <p className="truncate text-[11px] text-white/45">
@@ -381,7 +381,7 @@ export function AuthView() {
             {CAPABILITIES.map((c) => (
               <div
                 key={c.id}
-                className="group relative bg-[#0a0a0a] p-8 transition-colors hover:bg-white/[0.03]"
+                className="group relative bg-[#0d0c0b] p-8 transition-colors hover:bg-white/[0.03]"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-white/10 bg-white/5">
@@ -444,7 +444,7 @@ export function AuthView() {
         id="get-started"
         className="relative overflow-hidden border-b border-white/10"
       >
-        <div className="pointer-events-none absolute left-1/2 top-0 h-[300px] w-[600px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(120,180,255,0.12),transparent_60%)] blur-2xl" />
+        <div className="pointer-events-none absolute left-1/2 top-0 h-[300px] w-[600px] -translate-x-1/2 rounded-full bg-[radial-gradient(circle,rgba(244,177,61,0.12),transparent_60%)] blur-2xl" />
         <div className="relative mx-auto grid max-w-6xl grid-cols-1 gap-16 px-6 py-24 lg:grid-cols-2">
           {/* Left copy */}
           <div className="flex flex-col justify-center">

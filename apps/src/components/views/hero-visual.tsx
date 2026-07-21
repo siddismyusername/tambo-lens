@@ -94,7 +94,7 @@ export function HeroVisual() {
     };
   }, []);
 
-  const accent = s.tone === "alert" ? "#f59e0b" : "#34d399";
+  const accent = s.tone === "alert" ? "#ef6a4a" : "#2fb7a4";
   const revealed = phase === "reveal";
 
   return (
@@ -109,7 +109,7 @@ export function HeroVisual() {
       </div>
 
       {/* browser frame */}
-      <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0c0c0e]/90 shadow-[0_40px_120px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl">
+      <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#100e0c]/90 shadow-[0_40px_120px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl">
         {/* chrome */}
         <div className="flex items-center gap-3 border-b border-white/10 bg-white/[0.02] px-4 py-3">
           <div className="flex gap-1.5">
@@ -120,8 +120,8 @@ export function HeroVisual() {
           <div className="mx-auto flex items-center gap-2 rounded-md border border-white/10 bg-white/[0.03] px-3 py-1 font-mono text-[11px] text-white/40">
             app.tambolens.com
           </div>
-          <div className="flex items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-2 py-0.5 text-[10px] font-medium text-emerald-300">
-            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+          <div className="flex items-center gap-1.5 rounded-full border border-[#2fb7a4]/25 bg-[#2fb7a4]/10 px-2 py-0.5 text-[10px] font-medium text-[#6fd6c6]">
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[#2fb7a4]" />
             Live
           </div>
         </div>
@@ -180,7 +180,7 @@ export function HeroVisual() {
                     </p>
                     <p
                       className="mt-1 flex items-center gap-1 text-xs font-medium"
-                      style={{ color: k.up ? "#34d399" : "#f59e0b" }}
+                      style={{ color: k.up ? "#2fb7a4" : "#ef6a4a" }}
                     >
                       <ArrowUp
                         className={`h-3 w-3 ${k.up ? "" : "rotate-180"}`}
@@ -199,7 +199,7 @@ export function HeroVisual() {
                 <div className="flex h-32 items-end gap-2">
                   {s.bars.map((h, i) => {
                     const hot = s.spike !== undefined && i >= s.spike;
-                    const c = hot ? "#f59e0b" : accent;
+                    const c = hot ? "#ef6a4a" : "#2fb7a4";
                     return (
                       <div
                         key={i}
@@ -299,17 +299,17 @@ const HERO_CSS = `
 }
 .hero-blob--a {
   top: -10%; left: 10%; width: 420px; height: 420px;
-  background: radial-gradient(circle, rgba(52,211,153,0.35), transparent 65%);
+  background: radial-gradient(circle, rgba(244,177,61,0.30), transparent 65%);
   animation: heroFloatA 14s ease-in-out infinite;
 }
 .hero-blob--b {
   top: 0; right: 5%; width: 460px; height: 460px;
-  background: radial-gradient(circle, rgba(96,165,250,0.35), transparent 65%);
+  background: radial-gradient(circle, rgba(239,106,74,0.28), transparent 65%);
   animation: heroFloatB 17s ease-in-out infinite;
 }
 .hero-blob--c {
   bottom: -20%; left: 35%; width: 500px; height: 500px;
-  background: radial-gradient(circle, rgba(167,139,250,0.28), transparent 65%);
+  background: radial-gradient(circle, rgba(47,183,164,0.24), transparent 65%);
   animation: heroFloatC 20s ease-in-out infinite;
 }
 @keyframes heroFloatA {
