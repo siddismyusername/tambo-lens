@@ -227,6 +227,11 @@ export function AuthView() {
 
       {/* ── Hero ──────────────────────────────────────────────────────────── */}
       <section className="relative overflow-hidden border-b border-white/10">
+        {/* white spotlight glow — lifts the hero off the page */}
+        <div className="pointer-events-none absolute left-1/2 top-[-18%] h-[560px] w-[900px] -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.16),rgba(255,255,255,0.05)_38%,transparent_70%)] blur-2xl" />
+        {/* soft top wash */}
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-gradient-to-b from-white/[0.06] to-transparent" />
+
         {/* grid backdrop */}
         <div
           className="pointer-events-none absolute inset-0 opacity-[0.18]"
