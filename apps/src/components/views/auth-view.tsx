@@ -173,9 +173,9 @@ export function AuthView() {
 
   return (
     <div className="min-h-screen bg-[#0d0c0b] text-white antialiased selection:bg-white selection:text-black">
-      {/* ── Nav ───────────────────────────────────────────────────────────── */}
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#0d0c0b]/80 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+      {/* ── Floating Nav ──────────────────────────────────────────────────── */}
+      <header className="fixed inset-x-0 top-4 z-50 px-4">
+        <div className="mx-auto flex h-14 max-w-4xl items-center justify-between gap-4 rounded-full border border-white/10 bg-[#141210]/70 pl-5 pr-2 shadow-[0_8px_32px_-8px_rgba(0,0,0,0.6)] backdrop-blur-xl">
           <button
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
             className="flex items-center gap-2.5"
@@ -186,7 +186,7 @@ export function AuthView() {
             </span>
           </button>
 
-          <nav className="hidden items-center gap-8 md:flex">
+          <nav className="hidden items-center gap-7 md:flex">
             {[
               { label: "Product", id: "product" },
               { label: "How it works", id: "how" },
@@ -202,17 +202,17 @@ export function AuthView() {
             ))}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1">
             <button
               onClick={() => scrollTo("get-started")}
-              className="hidden rounded-md px-3 py-2 text-sm text-white/70 transition-colors hover:text-white sm:block"
+              className="hidden rounded-full px-4 py-2 text-sm text-white/70 transition-colors hover:text-white sm:block"
             >
               Sign in
             </button>
             <button
               onClick={handleDemoLogin}
               disabled={demoLoading || loading}
-              className="inline-flex items-center gap-1.5 rounded-md bg-white px-4 py-2 text-sm font-medium text-black transition-colors hover:bg-white/90 disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-full bg-white px-4 py-2 text-sm font-medium text-black transition-colors hover:bg-white/90 disabled:opacity-60"
             >
               {demoLoading ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
