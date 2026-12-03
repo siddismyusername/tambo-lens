@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tambo Lens — AI-powered analytics for your database</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: {
+              50: '#F2F1ED',
+              100: '#E8E7E3',
+              200: '#DFDEDA',
+              300: '#DEDDD9',
+              400: '#D5D4D0',
+            },
+            surface: {
+              base: '#FAFAF8',
+              elevated: '#F2F1ED',
+              primary: '#1A1A1A',
+              secondary: '#6B6B6B',
+              tertiary: '#9A9A9A',
+            },
+          },
+          fontFamily: {
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          maxWidth: {
+            '378': '94.5rem',
+          },
+        },
+      },
+    }
+  </script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: #FAFAF8; color: #1A1A1A; -webkit-font-smoothing: antialiased; }
+    
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .animate-marquee { animation: marquee 40s linear infinite; }
+    .animate-marquee:hover { animation-play-state: paused; }
+    
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-slide-up { animation: fadeSlideUp 0.6s ease-out forwards; }
+    
+    .accordion-content { 
+      display: grid; 
+      grid-template-rows: 0fr; 
+      transition: grid-template-rows 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+    }
+    .accordion-content.open { grid-template-rows: 1fr; }
+    .accordion-content > div { overflow: hidden; }
+    
+    .faq-answer {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s cubic-bezier(0.23, 1, 0.32, 1), opacity 0.3s ease;
+      opacity: 0;
+    }
+    .faq-answer.open { max-height: 500px; opacity: 1; }
+    
+    .mask-fade {
+      mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, rgb(0,0,0) 20%, rgb(0,0,0) 80%, rgba(0,0,0,0) 100%);
+      -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,0) 0%, rgb(0,0,0) 20%, rgb(0,0,0) 80%, rgba(0,0,0,0) 100%);
+    }
+    
+    .ring-input {
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.1);
+    }
+    .ring-input:focus {
+      box-shadow: inset 0 0 0 2px #1A1A1A;
+      outline: none;
+    }
+    
+    .btn-primary {
+      background: #1A1A1A;
+      color: #FAFAF8;
+      transition: background 0.15s ease;
+    }
+    .btn-primary:hover { background: #333; }
+    .btn-primary:active { background: #000; }
+    
+    .btn-secondary {
+      background: transparent;
+      color: #1A1A1A;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.1);
+      transition: all 0.15s ease;
+    }
+    .btn-secondary:hover { background: rgba(0,0,0,0.04); box-shadow: inset 0 0 0 1px rgba(0,0,0,0.15); }
+    
+    .btn-icon {
+      background: rgba(0,0,0,0.04);
+      transition: all 0.15s ease;
+    }
+    .btn-icon:hover { background: rgba(0,0,0,0.08); }
+
+    .hero-gradient {
+      background: linear-gradient(to bottom, rgba(242,241,237,0) 0%, #FAFAF8 85%);
+    }
+    
+    .demo-gradient {
+      background: linear-gradient(to bottom, rgba(242,241,237,0.00) 25%, #DEDDD9 55%, rgba(242,241,237,0.00) 90%);
+    }
+    
+    .orb-blur {
+      filter: blur(40px);
+      opacity: 0.6;
+    }
+  </style>
+</head>
+<body>
+  <!-- Announcement Banner -->
+  <a href="#" class="group block w-full bg-cream-50 px-4 py-2.5 transition-colors hover:bg-cream-100 active:bg-cream-200">
+    <span class="mx-auto flex max-w-[94.5rem] items-center justify-center gap-1 text-sm leading-5 tracking-[-0.18px] text-surface-primary">
+      Now in public beta — connect your database and explore in minutes
+      <span class="inline-flex w-0 overflow-hidden opacity-0 transition-all duration-200 group-hover:w-4 group-hover:opacity-100">→</span>
+    </span>
+  </a>
+
+  <!-- Header -->
+  <header class="relative z-30 w-full px-4 py-4 lg:px-8">
+    <div class="mx-auto flex max-w-[94.5rem] items-center justify-between">
+      <!-- Logo -->
+      <a href="/" class="flex items-center gap-2" aria-label="Tambo Lens home">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect width="28" height="28" rx="6" fill="#1A1A1A"/>
+          <rect x="8" y="10" width="3" height="9" rx="1" fill="#FAFAF8"/>
+          <rect x="13" y="6" width="3" height="13" rx="1" fill="#FAFAF8"/>
+          <rect x="18" y="4" width="3" height="15" rx="1" fill="#FAFAF8"/>
+        </svg>
+        <span class="font-serif text-xl font-light tracking-tight">Tambo Lens</span>
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav class="relative hidden md:block">
+        <ul class="flex list-none items-center gap-2">
+          <li>
+            <button class="flex items-center gap-1.5 rounded-full px-4 py-2 text-sm leading-5 tracking-[-0.13px] text-surface-primary transition-colors hover:bg-cream-100">
+              Resources
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" class="opacity-60">
+                <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </li>
+        </ul>
+      </nav>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-2">
+        <a href="#" class="hidden rounded-full px-4 py-2 text-sm leading-5 tracking-[-0.13px] text-surface-primary transition-colors hover:bg-cream-100 md:block">Sign in</a>
+        <a href="#" class="btn-primary inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm leading-5 tracking-[-0.13px]">
+          <span class="inline-flex items-center gap-2">Try for free</span>
+        </a>
+        <!-- Mobile Hamburger -->
+        <button aria-label="Open menu" class="btn-icon flex size-10 items-center justify-center rounded-full md:hidden">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="M3 6H17M3 10H17M3 14H17" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative w-full overflow-hidden">
+    <div class="mx-auto flex w-full max-w-[94.5rem] flex-col items-center justify-center gap-6 px-4 py-24 md:py-16 lg:px-8">
+      <h1 class="font-serif font-light max-w-[22rem] text-center text-[44px] leading-none tracking-[-2.16px] text-surface-primary md:max-w-[42rem] md:text-[72px] md:leading-[72px]">
+        Your database, now conversational
+      </h1>
+      <div class="flex flex-col items-center gap-6">
+        <p class="max-w-[42rem] text-center text-base leading-6 tracking-[-0.18px] text-surface-primary">
+          Ask questions in plain English. Get beautiful visualizations. No SQL required.
+        </p>
+        <div class="flex items-center gap-3">
+          <button class="btn-primary inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm leading-5 tracking-[-0.13px]">
+            <svg class="flex h-6 items-center" width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M4 3L13 8L4 13V3Z" fill="currentColor"/>
+            </svg>
+            See AI demo
+          </button>
+          <a href="#" class="btn-secondary inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm leading-5 tracking-[-0.13px]">Try for free</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hero Visual Background -->
+    <div class="pointer-events-none absolute inset-0 overflow-hidden">
+      <!-- Decorative orbs -->
+      <div class="absolute top-[10%] left-[8%] h-[300px] w-[300px] rounded-full bg-cream-50 orb-blur md:h-[400px] md:w-[400px]"></div>
+      <div class="absolute top-[5%] left-[25%] h-[200px] w-[200px] rounded-full bg-cream-200 orb-blur md:h-[250px] md:w-[250px]"></div>
+      <div class="absolute top-[15%] right-[15%] h-[250px] w-[250px] rounded-full bg-cream-100 orb-blur md:h-[350px] md:w-[350px]"></div>
+      <div class="absolute bottom-[20%] left-[3%] h-[150px] w-[150px] rounded-full bg-cream-300 orb-blur"></div>
+      <div class="absolute bottom-[25%] right-[2%] h-[180px] w-[180px] rounded-full bg-cream-200 orb-blur"></div>
+    </div>
+
+    <!-- Stats Bar -->
+    <div class="relative z-10 w-full px-4 pb-12 pt-8 md:static md:mt-auto md:px-4 md:py-14 lg:px-8">
+      <div class="mx-auto max-w-[94.5rem]">
+        <div class="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
+          <!-- Stats -->
+          <div class="flex flex-col gap-8 md:flex-row md:gap-16">
+            <div class="flex flex-col gap-2">
+              <span class="text-[40px] font-light leading-none tracking-[-1.2px] text-surface-primary md:text-[56px]">7</span>
+              <span class="text-sm leading-5 tracking-[-0.18px] text-surface-secondary">generative UI visualization components</span>
+            </div>
+            <div class="flex flex-col gap-2">
+              <span class="text-[40px] font-light leading-none tracking-[-1.2px] text-surface-primary md:text-[56px]">&lt;5 min</span>
+              <span class="text-sm leading-5 tracking-[-0.18px] text-surface-secondary">to connect your database and explore</span>
+            </div>
+          </div>
+          <!-- Testimonial Quote -->
+          <div class="max-w-md">
+            <blockquote class="mb-4 text-sm leading-6 tracking-[-0.18px] text-surface-primary">
+              "Tambo Lens has fundamentally changed how our team works with data. No more waiting on the analytics team for every question — anyone can get answers in seconds."
+            </blockquote>
+            <div class="flex items-center gap-3">
+              <div class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-cream-400 bg-cream-100">
+                <span class="text-xs font-medium">JD</span>
+              </div>
+              <div>
+                <p class="text-xs font-medium leading-4 text-surface-primary">James Delaney</p>
+                <p class="text-xs leading-4 text-surface-secondary">VP of Product at Meridian</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Logo Marquee -->
+  <div class="w-full overflow-hidden mask-fade xl:hidden">
+    <div class="flex animate-marquee items-center will-change-transform">
+      <div class="mx-6 flex shrink-0 items-center"><span class="text-lg font-light tracking-tight text-surface-tertiary opacity-40">PostgreSQL</span></div>
+      <div class="mx-6 flex shrink-0 items-center"><span class="text-lg font-light tracking-tight text-surface-tertiary opacity-40">OpenAI</span></div>
+      <div class="mx-6 flex shrink-0 items-center"><span class="text-lg font-light tracking-tight text-surface-tertiary opacity-40">Next.js</span></div>
+      <div class="mx-6 flex shrink-0 items-center"><span class="text-lg font-light tracking-tight text-surface-tertiary opacity-40">React</span></div>
+      <div class="mx-6 flex shrink-0 items-center"><span class="text-lg font-light tracking-tight text-surface-tertiary opacity-40">TypeScript</span></div>
+      <div class="mx-6 flex shrink-0 items-center"><span class="text-lg font-light tracking-tight text-surface-tertiary opacity-40">Recharts</span></div>
+      <div class="mx-6 flex shrink-0 items-center"><span class="text-lg font-light tracking-tight text-surface-tertiary opacity-40">shadcn/ui</span></div>
+      <!-- Duplicate for seamless loop -->
+      <div class="mx-6 flex shrink-0 items-center"><span class="text-lg font-light tracking-tight text-surface-tertiary opacity-40">PostgreSQL</span></div>
+      <div class="mx-6 flex shrink-0 items-center"><span class="text-lg font-light tracking-tight text-surface-tertiary opacity-40">OpenAI</span></div>
+      <div class="mx-6 flex shrink-0 items-center"><span class="text-lg font-light tracking-tight text-surface-tertiary opacity-40">Next.js</span></div>
+      <div class="mx-6 flex shrink-0 items-center"><span class="text-lg font-light tracking-tight text-surface-tertiary opacity-40">React</span></div>
+      <div class="mx-6 flex shrink-0 items-center"><span class="text-lg font-light tracking-tight text-surface-tertiary opacity-40">TypeScript</span></div>
+      <div class="mx-6 flex shrink-0 items-center"><span class="text-lg font-light tracking-tight text-surface-tertiary opacity-40">Recharts</span></div>
+      <div class="mx-6 flex shrink-0 items-center"><span class="text-lg font-light tracking-tight text-surface-tertiary opacity-40">shadcn/ui</span></div>
+    </div>
+  </div>
+  <!-- Static logos on XL -->
+  <div class="hidden items-center justify-center gap-18 py-8 xl:flex">
+    <span class="text-lg font-light tracking-tight text-surface-tertiary opacity-40">PostgreSQL</span>
+    <span class="text-lg font-light tracking-tight text-surface-tertiary opacity-40">OpenAI</span>
+    <span class="text-lg font-light tracking-tight text-surface-tertiary opacity-40">Next.js</span>
+    <span class="text-lg font-light tracking-tight text-surface-tertiary opacity-40">React</span>
+    <span class="text-lg font-light tracking-tight text-surface-tertiary opacity-40">TypeScript</span>
+    <span class="text-lg font-light tracking-tight text-surface-tertiary opacity-40">Recharts</span>
+    <span class="text-lg font-light tracking-tight text-surface-tertiary opacity-40">shadcn/ui</span>
+  </div>
+
+  <!-- AI Demo Section -->
+  <div class="mx-auto w-full max-w-[94.5rem] px-4 lg:px-8">
+    <div class="relative overflow-hidden rounded-2xl bg-cream-50">
+      <div class="relative flex min-h-[350px] flex-col items-center md:min-h-[37.5rem]">
+        <!-- Decorative orbs -->
+        <div class="pointer-events-none absolute top-10 w-[230px] md:top-7 md:w-[245px]">
+          <div class="mx-auto aspect-square w-full rounded-full bg-gradient-to-br from-cream-200 to-cream-300 orb-blur"></div>
+        </div>
+        <!-- Circles -->
+        <div class="absolute top-[8%] left-[12%] h-[60px] w-[60px] rounded-full bg-cream-200 mix-blend-multiply md:h-[80px] md:w-[80px]"></div>
+        <div class="absolute top-[15%] left-[30%] h-[40px] w-[40px] rounded-full bg-cream-300 mix-blend-multiply md:h-[55px] md:w-[55px]"></div>
+        <div class="absolute top-[6%] right-[18%] h-[50px] w-[50px] rounded-full bg-cream-200 mix-blend-multiply md:h-[70px] md:w-[70px]"></div>
+        <div class="absolute bottom-[25%] left-[5%] h-[35px] w-[35px] rounded-full bg-cream-300 mix-blend-multiply md:h-[45px] md:w-[45px]"></div>
+        <div class="absolute bottom-[20%] right-[8%] h-[45px] w-[45px] rounded-full bg-cream-200 mix-blend-multiply md:h-[60px] md:w-[60px]"></div>
+        <!-- Gradient -->
+        <div class="demo-gradient absolute right-0 bottom-0 left-0 z-2 h-64"></div>
+        <!-- Text -->
+        <div class="absolute bottom-12 z-10 flex flex-col items-center gap-4 md:bottom-16">
+          <div class="flex flex-col items-center gap-3">
+            <p class="text-center text-sm leading-5 tracking-[-0.18px] text-surface-secondary">See Tambo Lens in action</p>
+            <h2 class="font-serif font-light text-center text-[32px] leading-[36px] tracking-[-1.2px] text-surface-primary md:text-[40px] md:leading-[44px]">
+              Let our AI walk you through your data
+            </h2>
+            <p class="text-xs leading-4 tracking-[-0.13px] text-surface-tertiary">Start demo</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Deploy Agents Section -->
+  <section class="mx-auto w-full max-w-[94.5rem] px-4 py-20 lg:px-8">
+    <div class="flex flex-col gap-8">
+      <div class="flex max-w-[37rem] flex-col gap-5">
+        <h2 class="font-serif font-light text-[32px] leading-[36px] tracking-[-1.2px] text-surface-primary md:text-[40px] md:leading-[44px]">
+          Deploy AI across your analytics workflow
+        </h2>
+        <p class="max-w-[35rem] text-sm leading-6 tracking-[-0.18px] text-surface-secondary">
+          Most analytics workflows are full of bottlenecks, each slowing down your team. Let Tambo Lens guide your team from questions to insights.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 gap-6 pb-8 md:grid-cols-2 md:gap-10">
+        <!-- Left: Agent Cards -->
+        <div class="flex flex-col">
+          <!-- Schema Discovery Agent -->
+          <div class="agent-card border-b border-black/10 py-6" data-agent="qa">
+            <div class="mb-2 inline-block rounded-full bg-surface-elevated px-3 py-1 text-xs font-medium leading-4 tracking-[-0.13px] text-surface-primary">Schema Discovery</div>
+            <h3 class="mb-4 font-serif font-light text-[28px] leading-[32px] tracking-[-0.84px] text-surface-primary">Let AI understand your data model</h3>
+            <div class="flex flex-col gap-4">
+              <div class="feature-item cursor-pointer" onclick="toggleFeature(this)">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-sm font-medium leading-5 tracking-[-0.18px] text-surface-primary">Connects and maps your database instantly</h4>
+                  <button class="btn-icon flex size-8 shrink-0 items-center justify-center rounded-full p-1.5 mix-blend-multiply">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="transition-transform duration-300">
+                      <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                </div>
+                <div class="accordion-content">
+                  <div>
+                    <p class="pt-3 text-sm leading-6 tracking-[-0.18px] text-surface-secondary">Discovers every table, column, data type, primary key, and foreign key relationship, giving the AI a complete picture of your data landscape.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="feature-item cursor-pointer" onclick="toggleFeature(this)">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-sm font-medium leading-5 tracking-[-0.18px] text-surface-primary">Understands your schema semantically</h4>
+                  <button class="btn-icon flex size-8 shrink-0 items-center justify-center rounded-full p-1.5 mix-blend-multiply">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="transition-transform duration-300">
+                      <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                </div>
+                <div class="accordion-content">
+                  <div>
+                    <p class="pt-3 text-sm leading-6 tracking-[-0.18px] text-surface-secondary">Identifies relationships, interprets column names contextually, and keeps schema knowledge current as your database evolves.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="feature-item cursor-pointer" onclick="toggleFeature(this)">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-sm font-medium leading-5 tracking-[-0.18px] text-surface-primary">Auto-syncs as your database changes</h4>
+                  <button class="btn-icon flex size-8 shrink-0 items-center justify-center rounded-full p-1.5 mix-blend-multiply">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="transition-transform duration-300">
+                      <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                </div>
+                <div class="accordion-content">
+                  <div>
+                    <p class="pt-3 text-sm leading-6 tracking-[-0.18px] text-surface-secondary">Re-introspects on demand or on a schedule so the AI always has the latest schema context for accurate queries.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Natural Language Query Agent -->
+          <div class="agent-card border-b border-black/10 py-6" data-agent="demo">
+            <div class="mb-2 inline-block rounded-full bg-surface-elevated px-3 py-1 text-xs font-medium leading-4 tracking-[-0.13px] text-surface-primary">Natural Language Queries</div>
+            <h3 class="mb-4 font-serif font-light text-[28px] leading-[32px] tracking-[-0.84px] text-surface-primary">Ask questions. Get answers. No SQL.</h3>
+            <div class="flex flex-col gap-4">
+              <div class="feature-item cursor-pointer" onclick="toggleFeature(this)">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-sm font-medium leading-5 tracking-[-0.18px] text-surface-primary">Writes optimized SQL from plain English</h4>
+                  <button class="btn-icon flex size-8 shrink-0 items-center justify-center rounded-full p-1.5 mix-blend-multiply">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="transition-transform duration-300">
+                      <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                </div>
+                <div class="accordion-content">
+                  <div>
+                    <p class="pt-3 text-sm leading-6 tracking-[-0.18px] text-surface-secondary">Delivers accurate, optimized queries by understanding your actual schema — type "top customers by revenue" and get instant results.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="feature-item cursor-pointer" onclick="toggleFeature(this)">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-sm font-medium leading-5 tracking-[-0.18px] text-surface-primary">Multi-turn conversations with context</h4>
+                  <button class="btn-icon flex size-8 shrink-0 items-center justify-center rounded-full p-1.5 mix-blend-multiply">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="transition-transform duration-300">
+                      <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                </div>
+                <div class="accordion-content">
+                  <div>
+                    <p class="pt-3 text-sm leading-6 tracking-[-0.18px] text-surface-secondary">Captures key context and preferences directly from each interaction. Follow up naturally — the AI remembers your session.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="feature-item cursor-pointer" onclick="toggleFeature(this)">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-sm font-medium leading-5 tracking-[-0.18px] text-surface-primary">SELECT-only enforcement & query guardrails</h4>
+                  <button class="btn-icon flex size-8 shrink-0 items-center justify-center rounded-full p-1.5 mix-blend-multiply">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="transition-transform duration-300">
+                      <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                </div>
+                <div class="accordion-content">
+                  <div>
+                    <p class="pt-3 text-sm leading-6 tracking-[-0.18px] text-surface-secondary">Every query passes through a security pipeline — write operations blocked, table authorization enforced, and row limits applied.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Generative Visualization Agent -->
+          <div class="agent-card py-6" data-agent="onboarding">
+            <div class="mb-2 inline-block rounded-full bg-surface-elevated px-3 py-1 text-xs font-medium leading-4 tracking-[-0.13px] text-surface-primary">Generative Visualizations</div>
+            <h3 class="mb-4 font-serif font-light text-[28px] leading-[32px] tracking-[-0.84px] text-surface-primary">Beautiful charts, rendered instantly with AI</h3>
+            <div class="flex flex-col gap-4">
+              <div class="feature-item cursor-pointer" onclick="toggleFeature(this)">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-sm font-medium leading-5 tracking-[-0.18px] text-surface-primary">7 AI-driven visualization components</h4>
+                  <button class="btn-icon flex size-8 shrink-0 items-center justify-center rounded-full p-1.5 mix-blend-multiply">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="transition-transform duration-300">
+                      <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                </div>
+                <div class="accordion-content">
+                  <div>
+                    <p class="pt-3 text-sm leading-6 tracking-[-0.18px] text-surface-secondary">KPI cards, bar charts, line charts, pie charts, metric grids, data tables, and summary cards — the model picks the right one for your question.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="feature-item cursor-pointer" onclick="toggleFeature(this)">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-sm font-medium leading-5 tracking-[-0.18px] text-surface-primary">Save to persistent dashboards</h4>
+                  <button class="btn-icon flex size-8 shrink-0 items-center justify-center rounded-full p-1.5 mix-blend-multiply">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="transition-transform duration-300">
+                      <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                </div>
+                <div class="accordion-content">
+                  <div>
+                    <p class="pt-3 text-sm leading-6 tracking-[-0.18px] text-surface-secondary">Pin any visualization to a dashboard. Load, manage, and revisit your custom dashboards anytime. Share insights across your team.</p>
+                  </div>
+                </div>
+              </div>
+              <div class="feature-item cursor-pointer" onclick="toggleFeature(this)">
+                <div class="flex items-center justify-between">
+                  <h4 class="text-sm font-medium leading-5 tracking-[-0.18px] text-surface-primary">Generate shareable reports</h4>
+                  <button class="btn-icon flex size-8 shrink-0 items-center justify-center rounded-full p-1.5 mix-blend-multiply">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="transition-transform duration-300">
+                      <path d="M4 6L8 10L12 6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                </div>
+                <div class="accordion-content">
+                  <div>
+                    <p class="pt-3 text-sm leading-6 tracking-[-0.18px] text-surface-secondary">Turn any analytics conversation into a formatted Markdown report. Share insights across your team with one click.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Visual Card -->
+        <div class="flex items-start">
+          <div class="sticky top-24 flex w-full aspect-[731/708] items-center justify-center overflow-hidden rounded-3xl bg-surface-elevated">
+            <div class="relative flex h-full w-full items-center justify-center p-8">
+              <!-- Decorative agent visual -->
+              <div class="relative">
+                <div class="flex h-32 w-32 items-center justify-center rounded-full bg-gradient-to-br from-cream-100 to-cream-300 md:h-40 md:w-40">
+                  <svg width="48" height="48" viewBox="0 0 48 48" fill="none" class="text-surface-primary opacity-60">
+                    <circle cx="24" cy="24" r="20" stroke="currentColor" stroke-width="1.5"/>
+                    <circle cx="24" cy="18" r="6" stroke="currentColor" stroke-width="1.5"/>
+                    <path d="M12 38C12 32 17.4 28 24 28C30.6 28 36 32 36 38" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                  </svg>
+                </div>
+                <div class="absolute -top-4 -right-4 h-12 w-12 rounded-full bg-cream-200 mix-blend-multiply"></div>
+                <div class="absolute -bottom-3 -left-3 h-10 w-10 rounded-full bg-cream-300 mix-blend-multiply"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Get Started in Minutes -->
+  <section class="mx-auto w-full max-w-[94.5rem] px-4 py-20 lg:px-8">
+    <h2 class="mb-8 font-serif font-light text-[32px] leading-[36px] tracking-[-1.2px] text-surface-primary md:text-[40px] md:leading-[44px]">Get started in minutes</h2>
+    <div class="grid grid-cols-1 gap-6 pb-8 md:grid-cols-[0.45fr_1fr] md:gap-10">
+      <!-- Steps -->
+      <div class="order-2 flex flex-col self-start md:order-1">
+        <div class="flex flex-col gap-6">
+          <div class="flex gap-4">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-elevated text-sm font-medium">1</span>
+            <p class="text-sm leading-6 tracking-[-0.18px] text-surface-primary">Connect your PostgreSQL database</p>
+          </div>
+          <div class="flex gap-4">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-elevated text-sm font-medium">2</span>
+            <p class="text-sm leading-6 tracking-[-0.18px] text-surface-primary">Tambo Lens introspects your schema, you refine data access permissions</p>
+          </div>
+          <div class="flex gap-4">
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-elevated text-sm font-medium">3</span>
+            <p class="text-sm leading-6 tracking-[-0.18px] text-surface-primary">Start asking questions in plain English</p>
+          </div>
+        </div>
+        <div class="mt-8 flex flex-col gap-4">
+          <a href="#" class="btn-primary inline-flex w-fit items-center gap-2 rounded-full px-4 py-2 text-sm leading-5 tracking-[-0.13px]">Get started</a>
+          <p class="text-xs leading-4 tracking-[-0.13px] text-surface-tertiary">First version ready in minutes, go live in 1-3 days</p>
+        </div>
+      </div>
+      <!-- Visual -->
+      <div class="order-1 md:order-3">
+        <div class="flex aspect-[988/541] w-full items-center justify-center overflow-hidden rounded-3xl bg-surface-elevated">
+          <div class="flex flex-col items-center gap-4 p-8 text-center">
+            <div class="flex gap-2">
+              <div class="h-3 w-3 rounded-full bg-cream-300"></div>
+              <div class="h-3 w-3 rounded-full bg-cream-200"></div>
+              <div class="h-3 w-3 rounded-full bg-cream-400"></div>
+            </div>
+            <div class="flex w-full max-w-sm flex-col gap-3 rounded-2xl bg-white/60 p-4">
+              <div class="h-2 w-3/4 rounded-full bg-cream-200"></div>
+              <div class="h-2 w-1/2 rounded-full bg-cream-300"></div>
+              <div class="h-8 w-full rounded-lg bg-cream-100"></div>
+            </div>
+            <div class="flex gap-2">
+              <div class="h-8 w-20 rounded-full bg-cream-200"></div>
+              <div class="h-8 w-20 rounded-full bg-cream-300"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Scale Analytics Section -->
+  <section class="mx-auto w-full max-w-[94.5rem] px-4 py-20 lg:px-8">
+    <div class="grid grid-cols-1 gap-3 lg:grid-cols-[3fr_2fr]">
+      <!-- Left -->
+      <div class="flex flex-col gap-6">
+        <div class="flex max-w-[35rem] flex-col gap-5">
+          <p class="text-sm leading-6 tracking-[-0.18px] text-surface-secondary">Scale analytics without growing your data team</p>
+          <p class="text-sm leading-6 tracking-[-0.18px] text-surface-primary">Give every team member instant access to insights. Tambo Lens is always ready — no SQL, no dashboards to build, no bottlenecks.</p>
+        </div>
+        <a href="#" class="btn-primary inline-flex w-fit items-center gap-2 rounded-full px-4 py-2 text-sm leading-5 tracking-[-0.13px]">Create your own dashboard</a>
+      </div>
+
+      <!-- Right: Generator Card -->
+      <div class="flex flex-col items-center rounded-3xl bg-surface-elevated px-4 pt-16 pb-18">
+        <div class="flex w-full max-w-[30rem] flex-col items-center gap-10">
+          <div class="flex flex-col items-center gap-3 text-center">
+            <h2 class="font-serif font-light text-[32px] leading-[36px] tracking-[-1.2px] text-surface-primary md:text-[40px] md:leading-[44px]">
+              Generate sample insights from your schema
+            </h2>
+            <p class="text-sm leading-5 tracking-[-0.18px] text-surface-secondary">No account needed. No cost. Explore in minutes.</p>
+          </div>
+          <!-- Avatars -->
+          <div class="relative flex h-[120px] w-full max-w-[280px] items-center justify-center">
+            <div class="absolute left-0 flex h-16 w-16 items-center justify-center rounded-full border-2 border-surface-elevated bg-cream-100">
+              <span class="text-xs font-medium">KP</span>
+            </div>
+            <div class="absolute left-[30%] z-10 flex h-[72px] w-[72px] items-center justify-center rounded-full border-2 border-surface-elevated bg-cream-200">
+              <span class="text-sm font-medium">LN</span>
+            </div>
+            <div class="absolute right-0 flex h-16 w-16 items-center justify-center rounded-full border-2 border-surface-elevated bg-cream-300">
+              <span class="text-xs font-medium">BR</span>
+            </div>
+          </div>
+          <!-- URL Input -->
+          <div class="w-full">
+            <div class="flex w-full flex-col gap-3 sm:flex-row sm:items-center">
+              <input placeholder="Enter your website URL" class="ring-input h-10 w-full rounded-full bg-surface-base px-4 text-sm leading-5 tracking-[-0.13px] text-surface-primary placeholder:text-surface-tertiary" />
+              <button class="btn-primary h-10 shrink-0 rounded-full px-4 text-sm leading-5 tracking-[-0.13px] sm:w-auto">Generate your dashboard</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Feature Pills -->
+    <div class="mt-6 flex flex-col gap-3 md:flex-row">
+      <div class="flex flex-1 flex-col items-start gap-8 rounded-3xl bg-surface-elevated p-7">
+        <h3 class="font-serif font-light text-[28px] leading-[32px] tracking-[-0.84px] text-surface-primary">SELECT-only safe</h3>
+        <p class="mt-auto max-w-[12rem] text-sm leading-6 tracking-[-0.18px] text-surface-secondary">Query guardrails block all write operations. Your data is read-only.</p>
+      </div>
+      <div class="flex flex-1 flex-col items-start gap-8 rounded-3xl bg-surface-elevated p-7">
+        <h3 class="font-serif font-light text-[28px] leading-[32px] tracking-[-0.84px] text-surface-primary">Encrypted credentials</h3>
+        <p class="mt-auto max-w-[12rem] text-sm leading-6 tracking-[-0.18px] text-surface-secondary">AES-256-GCM encryption for all stored database credentials.</p>
+      </div>
+      <div class="flex flex-1 flex-col items-start gap-8 rounded-3xl bg-surface-elevated p-7">
+        <h3 class="font-serif font-light text-[28px] leading-[32px] tracking-[-0.84px] text-surface-primary">Real-time results</h3>
+        <p class="mt-auto max-w-[12rem] text-sm leading-6 tracking-[-0.18px] text-surface-secondary">Queries execute directly against your live database for instant answers.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials Section -->
+  <section class="mx-auto flex w-full max-w-[94.5rem] flex-col gap-8 px-4 py-20 lg:px-8">
+    <div class="max-w-[74rem]">
+      <div class="grid">
+        <div class="col-start-1 row-start-1">
+          <h4 class="font-serif font-light text-[20px] leading-[28px] tracking-[-0.6px] text-surface-secondary">What our customers say about us</h4>
+        </div>
+        <div class="col-start-1 row-start-1 flex items-center gap-4">
+          <div class="flex size-12 items-center justify-center overflow-hidden rounded-full border border-cream-400 bg-cream-100">
+            <span class="text-xs font-medium">JD</span>
+          </div>
+          <button aria-label="Previous testimonial" class="btn-icon flex size-10 items-center justify-center rounded-full p-2.5 mix-blend-multiply">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M10 4L6 8L10 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <button aria-label="Next testimonial" class="btn-icon flex size-10 items-center justify-center rounded-full p-2.5 mix-blend-multiply">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+              <path d="M6 4L10 8L6 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Testimonial Cards -->
+    <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+      <div class="flex flex-col gap-4 rounded-3xl bg-surface-elevated p-7">
+        <blockquote class="text-sm leading-6 tracking-[-0.18px] text-surface-primary">
+          "We're seeing a huge impact. Our team no longer waits on analysts for basic queries. Tambo Lens gives everyone the superpower of instant data exploration. The onboarding was seamless."
+        </blockquote>
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-cream-400 bg-cream-100">
+            <span class="text-xs font-medium">JD</span>
+          </div>
+          <div>
+            <p class="text-xs font-medium leading-4 text-surface-primary">James Delaney</p>
+            <p class="text-xs leading-4 text-surface-secondary">VP of Product at Meridian</p>
+          </div>
+        </div>
+      </div>
+      <div class="flex flex-col gap-4 rounded-3xl bg-surface-elevated p-7">
+        <blockquote class="text-sm leading-6 tracking-[-0.18px] text-surface-primary">
+          "Tambo Lens helps our entire organization move faster. Marketing gets campaign metrics instantly, sales sees pipeline health — no more dashboard requests piling up in Slack."
+        </blockquote>
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-cream-400 bg-cream-200">
+            <span class="text-xs font-medium">SK</span>
+          </div>
+          <div>
+            <p class="text-xs font-medium leading-4 text-surface-primary">Sarah Kim</p>
+            <p class="text-xs leading-4 text-surface-secondary">Head of Data at Rift</p>
+          </div>
+        </div>
+      </div>
+      <div class="flex flex-col gap-4 rounded-3xl bg-surface-elevated p-7">
+        <blockquote class="text-sm leading-6 tracking-[-0.18px] text-surface-primary">
+          "Tambo Lens has democratized data across our company. Anyone can ask a question in plain language and get a beautiful chart in seconds. It's changed how we think about analytics."
+        </blockquote>
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-cream-400 bg-cream-300">
+            <span class="text-xs font-medium">MR</span>
+          </div>
+          <div>
+            <p class="text-xs font-medium leading-4 text-surface-primary">Marcus Rivera</p>
+            <p class="text-xs leading-4 text-surface-secondary">CTO at Arbor</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Section -->
+  <section class="w-full">
+    <div class="mx-auto flex w-full max-w-[94.5rem] flex-col gap-6 px-4 py-4 lg:px-8 lg:py-8">
+      <h2 class="font-serif font-light text-[20px] leading-[28px] tracking-[-0.6px] text-surface-secondary">Frequently Asked Questions</h2>
+      <div class="mx-auto grid w-full grid-cols-1 gap-4">
+        <!-- FAQ 1 -->
+        <div class="faq-item border-b border-black/10 pb-4">
+          <div class="flex cursor-pointer items-center justify-between gap-4 outline-none select-none" onclick="toggleFaq(this)">
+            <h3 class="font-serif font-light text-[28px] leading-[32px] tracking-[-0.84px] text-surface-primary">How does Tambo Lens keep my data secure?</h3>
+            <button class="btn-icon flex size-10 shrink-0 items-center justify-center rounded-full p-2.5 mix-blend-multiply">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="faq-icon transition-transform duration-300">
+                <path d="M4 8H12M8 4V12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <div class="faq-answer w-[calc(100%-40px-16px)] max-w-[40rem]">
+            <p class="pt-4 text-sm leading-6 tracking-[-0.18px] text-surface-secondary">
+              Tambo Lens enforces SELECT-only queries at the execution layer — INSERT, UPDATE, DELETE, DROP, and ALTER are all blocked. Database credentials are encrypted with AES-256-GCM, table-level permissions let you control exactly what the AI can access, and every query is logged in an audit trail.
+            </p>
+          </div>
+        </div>
+        <!-- FAQ 2 -->
+        <div class="faq-item border-b border-black/10 pb-4">
+          <div class="flex cursor-pointer items-center justify-between gap-4 outline-none select-none" onclick="toggleFaq(this)">
+            <h3 class="font-serif font-light text-[28px] leading-[32px] tracking-[-0.84px] text-surface-primary">What databases does Tambo Lens support?</h3>
+            <button class="btn-icon flex size-10 shrink-0 items-center justify-center rounded-full p-2.5 mix-blend-multiply">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="faq-icon transition-transform duration-300">
+                <path d="M4 8H12M8 4V12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <div class="faq-answer w-[calc(100%-40px-16px)] max-w-[40rem]">
+            <p class="pt-4 text-sm leading-6 tracking-[-0.18px] text-surface-secondary">
+              Tambo Lens currently supports PostgreSQL with AI-powered schema introspection. MySQL and MongoDB connectors are on the roadmap and coming soon. If your database isn't listed, reach out — we're expanding rapidly.
+            </p>
+          </div>
+        </div>
+        <!-- FAQ 3 -->
+        <div class="faq-item border-b border-black/10 pb-4">
+          <div class="flex cursor-pointer items-center justify-between gap-4 outline-none select-none" onclick="toggleFaq(this)">
+            <h3 class="font-serif font-light text-[28px] leading-[32px] tracking-[-0.84px] text-surface-primary">How does the AI understand my schema?</h3>
+            <button class="btn-icon flex size-10 shrink-0 items-center justify-center rounded-full p-2.5 mix-blend-multiply">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="faq-icon transition-transform duration-300">
+                <path d="M4 8H12M8 4V12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <div class="faq-answer w-[calc(100%-40px-16px)] max-w-[40rem]">
+            <p class="pt-4 text-sm leading-6 tracking-[-0.18px] text-surface-secondary">
+              Tambo Lens auto-introspects your database — discovering every table, column, data type, primary key, and foreign key relationship. This schema context feeds the AI so it generates accurate SQL against your actual data model. You can re-introspect anytime as your schema evolves.
+            </p>
+          </div>
+        </div>
+        <!-- FAQ 4 -->
+        <div class="faq-item border-b border-black/10 pb-4">
+          <div class="flex cursor-pointer items-center justify-between gap-4 outline-none select-none" onclick="toggleFaq(this)">
+            <h3 class="font-serif font-light text-[28px] leading-[32px] tracking-[-0.84px] text-surface-primary">What visualizations can Tambo Lens generate?</h3>
+            <button class="btn-icon flex size-10 shrink-0 items-center justify-center rounded-full p-2.5 mix-blend-multiply">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="faq-icon transition-transform duration-300">
+                <path d="M4 8H12M8 4V12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <div class="faq-answer w-[calc(100%-40px-16px)] max-w-[40rem]">
+            <p class="pt-4 text-sm leading-6 tracking-[-0.18px] text-surface-secondary">
+              Tambo Lens has 7 generative UI components the AI renders dynamically: KPI cards for single metrics, metric grids for dashboards, bar charts for comparisons, line charts for trends, pie charts for breakdowns, data tables for full result sets, and summary cards for AI-written analysis.
+            </p>
+          </div>
+        </div>
+        <!-- FAQ 5 -->
+        <div class="faq-item border-b border-black/10 pb-4">
+          <div class="flex cursor-pointer items-center justify-between gap-4 outline-none select-none" onclick="toggleFaq(this)">
+            <h3 class="font-serif font-light text-[28px] leading-[32px] tracking-[-0.84px] text-surface-primary">Can I control which tables the AI can access?</h3>
+            <button class="btn-icon flex size-10 shrink-0 items-center justify-center rounded-full p-2.5 mix-blend-multiply">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="faq-icon transition-transform duration-300">
+                <path d="M4 8H12M8 4V12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <div class="faq-answer w-[calc(100%-40px-16px)] max-w-[40rem]">
+            <p class="pt-4 text-sm leading-6 tracking-[-0.18px] text-surface-secondary">
+              Yes. Tambo Lens has a permissions engine with table-level allow/deny rules, per-table row limits, and column masking. All restrictions are enforced at query execution time — not just in the prompt. You can see exactly what the AI accessed in the audit log.
+            </p>
+          </div>
+        </div>
+        <!-- FAQ 6 -->
+        <div class="faq-item pb-4">
+          <div class="flex cursor-pointer items-center justify-between gap-4 outline-none select-none" onclick="toggleFaq(this)">
+            <h3 class="font-serif font-light text-[28px] leading-[32px] tracking-[-0.84px] text-surface-primary">Can I share dashboards and reports with my team?</h3>
+            <button class="btn-icon flex size-10 shrink-0 items-center justify-center rounded-full p-2.5 mix-blend-multiply">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" class="faq-icon transition-transform duration-300">
+                <path d="M4 8H12M8 4V12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </button>
+          </div>
+          <div class="faq-answer w-[calc(100%-40px-16px)] max-w-[40rem]">
+            <p class="pt-4 text-sm leading-6 tracking-[-0.18px] text-surface-secondary">
+              Yes. You can save any visualization to a persistent dashboard, load saved dashboards anytime, and generate shareable Markdown reports from your analytics conversations. Dashboard management is fully integrated into the platform.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom CTA -->
+  <div class="mx-auto w-full max-w-[94.5rem] px-4 pb-18 lg:px-8">
+    <div class="relative overflow-hidden rounded-2xl bg-cream-50">
+      <div class="relative flex min-h-[350px] flex-col items-center md:min-h-[37.5rem]">
+        <!-- Background orbs -->
+        <div class="pointer-events-none absolute top-10 w-[230px] md:top-7 md:w-[245px]">
+          <div class="mx-auto aspect-square w-full rounded-full bg-gradient-to-br from-cream-200 to-cream-300 orb-blur"></div>
+        </div>
+        <!-- Gradient -->
+        <div class="demo-gradient absolute right-0 bottom-0 left-0 z-2 h-64"></div>
+        <!-- Text -->
+        <div class="absolute bottom-12 z-10 flex flex-col items-center gap-4 md:bottom-16">
+          <h3 class="font-serif font-light text-center text-[28px] leading-[32px] tracking-[-0.84px] text-surface-primary md:text-[32px] md:leading-[36px]">
+            Stop writing SQL. Start asking questions.
+          </h3>
+          <a href="#" class="btn-primary inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm leading-5 tracking-[-0.13px]">Let's talk</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="mx-auto w-full max-w-[94.5rem] px-4 pt-8 pb-26 lg:px-8">
+    <div class="mx-auto flex max-w-[94.5rem] flex-col gap-20 lg:flex-row lg:items-end lg:justify-between">
+      <!-- Left: Legal -->
+      <div class="order-last flex max-w-[50rem] flex-1 flex-col lg:order-first">
+        <p class="text-xs leading-5 tracking-[-0.13px] text-surface-tertiary">
+          Tambo Lens is an AI-powered analytics platform that connects to your PostgreSQL database and lets you explore data through natural language conversations. Queries are executed directly against your live database with SELECT-only enforcement, table-level permissions, and encrypted credential storage. Tambo Lens does not store, cache, or retain your business data beyond the metadata needed to manage data sources, permissions, and dashboards. By using this website or the Tambo Lens platform, you acknowledge that all content is provided for informational and operational purposes only and agree to our Terms of Use and Privacy Policy.
+        </p>
+      </div>
+      <!-- Right: Links -->
+      <div class="flex shrink-0 gap-32">
+        <div class="flex flex-col gap-5">
+          <span class="font-serif font-light text-[40px] leading-[44px] tracking-[-1.2px] text-surface-primary">Tambo Lens</span>
+          <a href="#" class="text-sm leading-5 tracking-[-0.18px] text-surface-primary underline decoration-transparent transition-colors hover:decoration-current">Sign in</a>
+        </div>
+        <div class="flex flex-col gap-5">
+          <a href="#" class="text-sm leading-5 tracking-[-0.18px] text-surface-primary underline decoration-transparent transition-colors hover:decoration-current">Contact us</a>
+          <a href="#" class="text-sm leading-5 tracking-[-0.18px] text-surface-primary underline decoration-transparent transition-colors hover:decoration-current">Careers</a>
+        </div>
+        <div class="flex flex-col gap-5">
+          <a href="#" class="text-sm leading-5 tracking-[-0.18px] text-surface-primary underline decoration-transparent transition-colors hover:decoration-current">Legal</a>
+          <a href="#" class="text-sm leading-5 tracking-[-0.18px] text-surface-primary underline decoration-transparent transition-colors hover:decoration-current">Privacy policy</a>
+          <a href="#" class="text-sm leading-5 tracking-[-0.18px] text-surface-primary underline decoration-transparent transition-colors hover:decoration-current">Cookie policy</a>
+          <a href="#" class="text-sm leading-5 tracking-[-0.18px] text-surface-primary underline decoration-transparent transition-colors hover:decoration-current">Responsible disclosure</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function toggleFeature(el) {
+      const content = el.querySelector('.accordion-content');
+      const icon = el.querySelector('svg');
+      const isOpen = content.classList.contains('open');
+      
+      // Close all in same agent card
+      const card = el.closest('.agent-card');
+      card.querySelectorAll('.accordion-content.open').forEach(c => c.classList.remove('open'));
+      card.querySelectorAll('.feature-item svg').forEach(i => i.style.transform = '');
+      
+      if (!isOpen) {
+        content.classList.add('open');
+        icon.style.transform = 'rotate(180deg)';
+      }
+    }
+
+    function toggleFaq(el) {
+      const item = el.closest('.faq-item');
+      const answer = item.querySelector('.faq-answer');
+      const icon = item.querySelector('.faq-icon');
+      const isOpen = answer.classList.contains('open');
+      
+      // Close all other FAQs
+      document.querySelectorAll('.faq-answer.open').forEach(a => a.classList.remove('open'));
+      document.querySelectorAll('.faq-icon').forEach(i => i.style.transform = '');
+      
+      if (!isOpen) {
+        answer.classList.add('open');
+        icon.style.transform = 'rotate(45deg)';
+      }
+    }
+
+    // Intersection Observer for fade-in animations
+    const observerOptions = { threshold: 0.1, rootMargin: '0px 0px -50px 0px' };
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('section, .agent-card, .faq-item').forEach(el => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(20px)';
+      el.style.transition = 'opacity 0.6s ease-out, transform 0.6s ease-out';
+      observer.observe(el);
+    });
+  </script>
+</body>
+</html>
